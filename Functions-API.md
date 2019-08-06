@@ -24,93 +24,113 @@ VecArr density(const VecArr &positions,
 
 Parameter | Description | Type / Shape
 --- | --- | ---
-`NGx, NGy` | Grid size of the system | `int, int`
-`dx, dy` | Cell size | `float, float`
-`hx, hy` | Particles coordinates on each node | `float, float`
-`currentNodesX, currentNodesY` | Origin node for each cell | `numpy.ndarray (NP, ), numpy.ndarray (NP, )`
-`nxtX, nxtY` | Neighbor nodes of each origin node | `numpy.ndarray (NP, ), numpy.ndarray (NP, )`
-`indexesInNode` | Particles indexes for each origin node | `numpy.ndarray (NGx * NGy, )`
-`charges` | Electric charge of each particle | `numpy.ndarray (NP, )`
+`positions` | Electric charge of each particle | `VecArr`
+`charges` | Electric charge of each particle | `std::vector<Real>`
+`dx, dy` | Cell size | `double, double`
+`Nx, Ny` | Grid size of the system | `int, int`
+`N` | Number of particles | `int`
 
 # Potential function
-```python
-def potential(NGx, NGy, dx, dy, rho):
+```c++
+VecArr potential(const VecArr& rho, const Real& dx, const Real& dy, 
+                 const Int& Nx, const Int& Ny);
 ```
 
 Parameter | Description | Type / Shape
 --- | --- | ---
-`NGx, NGy` | Grid size of the system | `int, int`
-`dx, dy` | Cell size | `float, float`
-`rho` | Charge density on each node | `numpy.ndarray (NGx, NGy)`
+`rho` | Charge density on each node | `VecArr`
+`dx, dy` | Cell size | `double, double`
+`Nx, Ny` | Grid size of the system | `int, int`
 
 # Field on nodes function
-```python
-def field_n(NGx, NGy, dx, dy, phi):
+```c++
+VecVecArr fieldNodes(const VecArr& phi, const Real& dx, const Real& dy, 
+                     const Int& Nx, const Int& Ny);
 ```
 
 Parameter | Description | Type / Shape
 --- | --- | ---
-`NGx, NGy` | Grid size of the system | `int, int`
-`dx, dy` | Cell size | `float, float`
-`phi` | Electric potential on each node | `numpy.ndarray (NGx, NGy)`
+`phi` | Electric potential on each node | `VecArr`
+`dx, dy` | Cell size | `double, double`
+`Nx, Ny` | Grid size of the system | `int, int`
 
 # Field on particles function
-```python
-def field_p(NP, dx, dy, E_n, currentNodesX, currentNodesY, hx, hy, nxtX, nxtY, move_indexes):
+```c++
+VecArr fieldParticles(const VecVecArr& field, 
+                      const VecArr& positions,
+                      const std::vector<Int>& moves, 
+                      const Real& dx, const Real& dy, 
+                      const Int& Nx, const Int& Ny, const Int& N);
 ```
 
 Parameter | Description | Type / Shape
 --- | --- | ---
-`NP` | Number of particles | `int`
-`dx, dy` | Cell size | `float, float`
-`E_n` | Electric potential on each node | `numpy.ndarray (NGx, NGy, 3)`
-`currentNodesX, currentNodesY` | Origin node for each cell | `numpy.ndarray (NP, ), numpy.ndarray (NP, )`
-`hx, hy` | Particles coordinates on each node | `float, float`
-`nxtX, nxtY` | Neighbor nodes of each origin node | `numpy.ndarray (NP, ), numpy.ndarray (NP, )`
-`move_indexes` | Indexes of moving particles | `numpy.ndarray`
+`field` | Electric potential on each node | `VecVecArr`
+`positions` | Electric charge of each particle | `VecArr`
+`moves` | Indexes of moving particles | `std::vector<int>`
+`dx, dy` | Cell size | `double, double`
+`Nx, Ny` | Grid size of the system | `int, int`
+`N` | Number of particles | `int`
 
 # Boris function
-```python
-def boris(v1, v2, velocities, QoverM, E_p, dt, move_indexes):
+```c++
+void boris(VecArr& velocities,
+           const std::vector<Real>& QoverM,
+           const std::vector<Int>& moves,
+           const VecArr& E, const Array& B, 
+           const Real& dt, const Int& N);
 ```
 
 Parameter | Description | Type / Shape
 --- | --- | ---
-`v1, v2` | Auxiliary vectors | `numpy.ndarray, numpy.ndarray`
-`velocities` | Velocities vector of each particle | `numpy.ndarray (NP, )`
-`QoverM` | q/m relation of each particle | `numpy.ndarray (NP, )`
-`E_p` | Electric field acting on each particle | `numpy.ndarray (NP, 3)`
-`dt` | Time step | `float`
-`move_indexes` | Indexes of moving particles | `numpy.ndarray`
+`velocities` | Velocities vector of each particle | `VecArr`
+`QoverM` | q/m relation of each particle | `std::vector<Real>`
+`moves` | Indexes of moving particles | `std::vector<int>`
+`E` | Electric field acting on each particle | `VecArr`
+`B` | Uniform external magnetic field | `Array`
+`dt` | Time step | `double`
+`N` | Number of particles | `int`
 
 # Update function
-```python
-def update(v1, v2, positions, velocities, QoverM, E_p, dt, Lx, Ly, move_indexes):
+```c++
+void update(VecArr& positions,
+           VecArr& velocities,
+           const std::vector<Real>& QoverM,
+           const std::vector<Int>& moves,
+           const VecArr& E, const Array& B, 
+           const Real& Lx, const Real& Ly, 
+           const Real& dt, const Int& N);
 ```
 
 Parameter | Description | Type / Shape
 --- | --- | ---
-`v1, v2` | Auxiliary vectors | `numpy.ndarray, numpy.ndarray`
-`positions` | Position vector of each particle | `numpy.ndarray (NP, )`
-`velocities` | Velocity vector of each particle | `numpy.ndarray (NP, )`
-`QoverM` | q/m relation of each particle | `numpy.ndarray (NP, )`
-`E_p` | Electric field acting on each particle | `numpy.ndarray (NP, 3)`
-`dt` | Time step | `float`
-`Lx` | Width of the system | `float`
-`Ly` | Height of the system | `float`
-`move_indexes` | Indexes of moving particles | `numpy.ndarray`
+`positions` | Positions vector of each particle | `VecArr`
+`velocities` | Velocities vector of each particle | `VecArr`
+`QoverM` | q/m relation of each particle | `std::vector<Real>`
+`moves` | Indexes of moving particles | `std::vector<int>`
+`E` | Electric field acting on each particle | `VecArr`
+`B` | Uniform external magnetic field | `Array`
+`Lx, Ly` | Length of the system | `int, int`
+`dt` | Time step | `double`
+`N` | Number of particles | `int`
 
 # Outphase function
-```python
-def outphase(v1, v2, direction, velocities, QoverM, E_p, dt, move_indexes):
+```c++
+void outphase(const Real& direction,
+              VecArr& velocities,
+              const std::vector<Real>& QoverM,
+              const std::vector<Int>& moves,
+              const VecArr& E, const Array& B, 
+              const Real& dt, const Int& N);
 ```
 
 Parameter | Description | Type / Shape
 --- | --- | ---
-`v1, v2` | Auxiliary vectors | `numpy.ndarray, numpy.ndarray`
-`direction` | Either forward or backwards outphase | `int`
-`velocities` | Velocity vector of each particle | `numpy.ndarray (NP, )`
-`QoverM` | q/m relation of each particle | `numpy.ndarray (NP, )`
-`E_p` | Electric field acting on each particle | `numpy.ndarray (NP, 3)`
-`dt` | Time step | `float`
-`move_indexes` | Indexes of moving particles | `numpy.ndarray`
+`direction` | Either forward or backwards outphase | `double`
+`velocities` | Velocities vector of each particle | `VecArr`
+`QoverM` | q/m relation of each particle | `std::vector<Real>`
+`moves` | Indexes of moving particles | `std::vector<int>`
+`E` | Electric field acting on each particle | `VecArr`
+`B` | Uniform external magnetic field | `Array`
+`dt` | Time step | `double`
+`N` | Number of particles | `int`
