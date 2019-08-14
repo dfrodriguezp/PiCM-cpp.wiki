@@ -24,7 +24,7 @@ or
 $ conda install numpy click matplotlib
 ```
 
-<u>**Note: unfortunately, the current version of the program is only suitable for linux-based systems.**</u>
+<u>**Note: unfortunately, the current version of the program is only suitable for unix-based systems.**</u>
 
 Of course, you must know how to build said JSON file and what it contains. This will be explained below.
 
